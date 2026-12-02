@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 
@@ -25,7 +25,6 @@ import {
 } from '../constants/styles';
 
 const SmartWatch = () => {
-  const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState(null);
   const [artifacts, setArtifacts] = useState({});
@@ -33,17 +32,7 @@ const SmartWatch = () => {
   const [artifactText, setArtifactText] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
 
-  // 👉 New filesystem states
-  const [showFilesystem, setShowFilesystem] = useState(false);
-  const [filesystem, setFilesystem] = useState(null);
-  const [fsLoading, setFsLoading] = useState(false);
-
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 2000);
-    return () => clearTimeout(timer);
-  }, []);
 
   // ============================
   // 🧩 Acquire Smartwatch Data
@@ -69,43 +58,6 @@ const SmartWatch = () => {
     } finally {
       setDownloading(false);
     }
-  };
-
-  // ============================
-  // 🧩 NEW: Fetch File System
-  // ============================
-  const handleShowFileSystem = async () => {
-    setShowFilesystem(true);
-    setFsLoading(true);
-    setError(null);
-
-    try {
-      const res = await fetch("/api/filesystem");
-      if (!res.ok) throw new Error(`Failed to fetch filesystem: ${res.statusText}`);
-      const data = await res.json();
-      setFilesystem(data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setFsLoading(false);
-    }
-  };
-
-  // ============================
-  // 🧩 File System Renderer
-  // ============================
-  const renderFileTree = (node, depth = 0) => {
-    if (!node) return null;
-    const indent = { marginLeft: `${depth * 20}px` };
-
-    return (
-      <div style={indent} key={node.name}>
-        <p style={{ color: node.type === 'directory' ? '#0f0' : '#fff', cursor: 'pointer' }}>
-          {node.type === 'directory' ? '📁' : '📄'} {node.name}
-        </p>
-        {node.children && node.children.map(child => renderFileTree(child, depth + 1))}
-      </div>
-    );
   };
 
   // ============================
@@ -198,12 +150,10 @@ const SmartWatch = () => {
         {/* 🌳 New Button for Filesystem */}
         <Link to="/filesystem" style={{ textDecoration: 'none' }}>
           <motion.button
-            // onClick={handleShowFileSystem}
             style={bigButtonStyle}
             whileHover={bigButtonHover}
-            disabled={fsLoading}
           >
-            {fsLoading ? 'Loading File System...' : 'Show File System'}
+            Show File System
           </motion.button>
         </Link>
         {statusMessage && (
@@ -321,25 +271,6 @@ const SmartWatch = () => {
           </div>
         )}
 
-        {/* 🌳 Filesystem Display */}
-        {showFilesystem && (
-          <div
-            style={{
-              marginTop: '50px',
-              background: 'rgba(0, 255, 0, 0.05)',
-              border: '1px solid #0f0',
-              borderRadius: '10px',
-              padding: '20px',
-              color: '#fff',
-              fontFamily: 'monospace',
-              maxHeight: '70vh',
-              overflowY: 'auto'
-            }}
-          >
-            <h2 style={{ color: '#0f0' }}>Filesystem Structure</h2>
-            {fsLoading ? <p>Loading...</p> : renderFileTree(filesystem)}
-          </div>
-        )}
       </motion.div>
     </div>
   );

@@ -17,7 +17,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import IoTExtractor from './components/IoTExtractor';
 import DevicePage from './components/DevicePage';
-import LoginPage from './components/LoginPage'
+
 import CaseInfo from './components/CaseInformation'
 import FileSystem from './components/FileSystem'
 import SmartWatch from './components/SmartWatch';

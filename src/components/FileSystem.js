@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import React, { useState, useEffect } from "react";
-import { Link } from 'react-router-dom';
+
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 
@@ -145,6 +145,7 @@ const TreeNode = ({ node, depth = 0, onFileClick, selectedFile }) => {
     if (file) {
       loadFileContent();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file]);
 
 
