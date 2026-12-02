@@ -284,6 +284,104 @@ app.get('/api/file-preview', (req, res) => {
   res.json(response);
 });
 
+// === Smart Assistant Demo Flow ===
+const demoSessions = {};
+
+const mockAlexaData = {
+  voiceHistory: [
+    { timestamp: "2024-12-01T08:05:22", command: "Alexa, what's the weather today?", response: "Currently 24 degrees celsius in Bangalore, partly cloudy" },
+    { timestamp: "2024-12-01T08:42:15", command: "Alexa, set a timer for 10 minutes", response: "Ten minutes, starting now" },
+    { timestamp: "2024-12-01T09:10:00", command: "Alexa, call Rahul", response: "Calling Rahul on mobile" },
+    { timestamp: "2024-12-01T09:35:44", command: "Alexa, play morning playlist", response: "Playing your morning playlist from Spotify" },
+    { timestamp: "2024-12-01T10:15:33", command: "Alexa, remind me about team meeting at 11", response: "Reminder set for 11:00 AM: team meeting" },
+    { timestamp: "2024-12-01T11:30:00", command: "Alexa, what's on my calendar?", response: "You have 2 events: Team standup at 2 PM and project review at 4 PM" },
+    { timestamp: "2024-12-01T14:20:12", command: "Alexa, turn off living room lights", response: "OK, turning off 3 lights" },
+    { timestamp: "2024-12-01T18:00:00", command: "Alexa, order more coffee pods", response: "Adding Nespresso pods to your cart. Would you like to checkout?" },
+    { timestamp: "2024-12-01T21:15:00", command: "Alexa, set alarm for 7 AM", response: "Alarm set for 7:00 AM tomorrow" },
+    { timestamp: "2024-12-01T22:30:00", command: "Alexa, good night", response: "Good night. Turning off all lights, locking front door, setting thermostat to 22 degrees" }
+  ],
+  deviceInfo: {
+    name: "Echo Dot (4th Gen)",
+    serialNumber: "G0911W0793410KRP",
+    macAddress: "FC:65:DE:3A:B2:11",
+    firmwareVersion: "721131420",
+    registeredEmail: "demo@example.com",
+    location: "Living Room",
+    timezone: "Asia/Kolkata"
+  },
+  connectedDevices: [
+    { name: "Philips Hue Bridge", type: "Smart Lighting", status: "Connected" },
+    { name: "Samsung Smart TV", type: "Entertainment", status: "Connected" },
+    { name: "Yale Smart Lock", type: "Security", status: "Connected" },
+    { name: "Nest Thermostat", type: "Climate", status: "Offline" }
+  ],
+  routines: [
+    { name: "Good Morning", trigger: "Voice: Alexa, good morning", actions: "Turn on lights, read weather, read calendar" },
+    { name: "Good Night", trigger: "Voice: Alexa, good night", actions: "Turn off lights, lock doors, set thermostat" },
+    { name: "Movie Time", trigger: "Voice: Alexa, movie time", actions: "Dim lights, turn on TV, set volume" }
+  ]
+};
+
+const demoLogSequence = [
+  { delay: 0, message: "Initializing Smart Assistant extraction pipeline..." },
+  { delay: 1500, message: "Connecting to Amazon Alexa services..." },
+  { delay: 3000, message: "Authenticating with provided credentials..." },
+  { delay: 4500, message: "Authentication successful — session established" },
+  { delay: 6000, message: "Extracting voice command history..." },
+  { delay: 7500, message: "Retrieved 10 voice interactions" },
+  { delay: 9000, message: "Extracting connected device information..." },
+  { delay: 10500, message: "Found 4 connected smart home devices" },
+  { delay: 12000, message: "Extracting routine configurations..." },
+  { delay: 13500, message: "Computing SHA-256 hashes for evidence integrity..." },
+  { delay: 15000, message: "Data extraction complete — ready for download" }
+];
+
+app.post('/api/packet-report', (req, res) => {
+  const { source } = req.body;
+  if (source === 'SmartAssistant') {
+    const requestId = 'demo-' + Date.now();
+    demoSessions[requestId] = { startTime: Date.now(), cancelled: false };
+    console.log(`Smart Assistant demo session started: ${requestId}`);
+    res.json({ requestId });
+  } else {
+    res.status(400).json({ error: 'Unknown source' });
+  }
+});
+
+app.get('/api/2fa-status/:id', (req, res) => {
+  const session = demoSessions[req.params.id];
+  if (!session) return res.status(404).json({ error: 'Session not found' });
+  if (session.cancelled) return res.json({ status: 'cancelled' });
+
+  const elapsed = Date.now() - session.startTime;
+  const logs = demoLogSequence
+    .filter(l => elapsed >= l.delay)
+    .map(l => ({ message: l.message, timestamp: new Date(session.startTime + l.delay).toISOString() }));
+
+  const done = elapsed >= 15000;
+  res.json({ status: done ? 'complete' : 'processing', done, logs });
+});
+
+app.get('/api/download/:id', (req, res) => {
+  const session = demoSessions[req.params.id];
+  if (!session) return res.status(404).json({ error: 'Session not found' });
+
+  const report = JSON.stringify(mockAlexaData, null, 2);
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Disposition', 'attachment; filename="alexa_voice_data.json"');
+  res.send(report);
+});
+
+app.post('/api/submit-otp/:id', (req, res) => {
+  res.json({ success: true, message: 'OTP accepted (demo mode)' });
+});
+
+app.post('/api/cancel-acquisition/:id', (req, res) => {
+  const session = demoSessions[req.params.id];
+  if (session) session.cancelled = true;
+  res.json({ success: true, message: 'Cancelled' });
+});
+
 // Artifacts list (GridFS substitute)
 app.get("/artifacts", (req, res) => {
   const result = Object.values(artifactStore).map(f => ({

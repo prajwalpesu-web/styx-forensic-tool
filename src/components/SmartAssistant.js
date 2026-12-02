@@ -960,7 +960,11 @@ const SmartAssistant = () => {
       <MatrixBackground />
       <TeamInfo teamText={teamText} />
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={pageContentStyle}>
-        <h1 style={{ ...fancyHeadingStyle, fontSize: '2.5rem', marginBottom: '48px' }}>SMART ASSISTANT DATA</h1>
+        <h1 style={{ ...fancyHeadingStyle, fontSize: '2.5rem', marginBottom: '24px' }}>SMART ASSISTANT DATA</h1>
+
+        <div style={{ background: 'rgba(0,255,65,0.1)', border: '1px solid #00FF41', borderRadius: '8px', padding: '12px 20px', marginBottom: '24px', textAlign: 'center', fontSize: '0.95rem', color: '#00FF41' }}>
+          DEMO MODE — Enter any email/password to see mock Alexa extraction
+        </div>
 
         {error && <p style={{ color: 'red', fontSize: '1.2rem' }}>{error}</p>}
 
