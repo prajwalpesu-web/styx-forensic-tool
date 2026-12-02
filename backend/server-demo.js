@@ -187,7 +187,7 @@ const mockFileContents = {
 
 // === API Routes ===
 
-app.get("/", (req, res) => {
+app.get("/api/status", (req, res) => {
   res.json({ message: "Forensic Artifact Express API is running (DEMO MODE)" });
 });
 
@@ -325,6 +325,11 @@ if (fs.existsSync(buildPath)) {
   });
   console.log('Serving React build from', buildPath);
 }
+
+app.use((err, req, res, _next) => {
+  console.error('Unhandled error:', err);
+  res.status(500).json({ error: 'Internal server error' });
+});
 
 app.listen(PORT, () => {
   console.log(`\n Server running on port ${PORT} (DEMO MODE)`);
