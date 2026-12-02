@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: styx-forensic-tool
+    runtime: node
+    buildCommand: npm install && npm run build
+    startCommand: node backend/server-demo.js
+    envVars:
+      - key: NODE_ENV
+        value: production
